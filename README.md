@@ -1,50 +1,31 @@
-# HOG Timer
+# Church Timer — Advancement
 
-## Overview
-HOG Timer is a simple web application designed to provide a countdown timer for events. It allows user/the church to set a timer duration in minutes and displays a countdown on the screen. The background color changes based on the percentage of time remaining, enhancing the visual experience as the timer progresses.
-
-## Features
-- User-friendly interface to set the timer duration in minutes.
-- Countdown display in hours, minutes, and seconds.
-- Visual feedback through background color changes based on the time remaining.
-- Notification when the timer has expired, along with a display of how many minutes have passed since expiration.
+A lightweight web countdown timer and stage notice system with a PIN-protected mobile remote control and flat-file PHP backend.
 
 ## Files
-The project consists of two main HTML files:
-1. **entrypoint.html**: The landing page where users can input the desired timer duration.
-2. **timer-bl4ckdust.html**: The timer page that displays the countdown and handles the timer logic.
 
-### File Descriptions
-- **entrypoint.html**
-  - Contains an input field for users to enter the timer duration in minutes.
-  - A button to start the timer, which redirects to the timer page with the duration as a URL parameter.
+- **[timer.html](timer.html)** — Public stage/projector display screen:
+  - Polls `state.php` every 2.5 seconds and stays clock-synced using `serverTime`.
+  - Enters fullscreen automatically when started locally via **Start timer** or **Quick set** presets.
+  - Black stage display with traffic-light colors (**green** > 30%, **yellow** 10–30%, **red** ≤ 10% and expired) and subtle threshold flashes.
+  - Hides leading `00:` hours under 1 hour, displays an optional session/speaker label, shows a local wall clock, and acquires a Screen Wake Lock while running.
+  - Glowing perimeter light strip running around the timer rectangle (`#timerCard`), shifting traffic-light colors as time runs down and chasing red on expiration.
+  - Full-screen **Notice** and **Alert** overlays featuring a circular countdown arc of remaining timer duration.
+- **[control.html](control.html)** — PIN-locked remote control UI:
+  - Live preview of the on-screen countdown, session label, and status.
+  - Start timers (`1–600` min) with presets and optional session/speaker label.
+  - Live adjustments while running or paused: **Pause / Resume**, **-1m**, **+1m**, **+5m**, and **Reset**.
+  - Send and clear full-screen **Notice** or **Alert** messages with quick presets and optional auto-dismiss (`15s`, `30s`, `60s`, or until cleared).
+  - In-app **Change PIN** modal (supports 4–8 character PINs).
+- **[state.php](state.php)** — JSON API backend managing `state.json` and `pin.json` with IP-based rate limiting on failed PIN attempts (5 attempts per 5 minutes).
+- **[state.json](state.json)** — Current persisted timer and notice state.
+- **[.htaccess](.htaccess)** — Blocks direct HTTP access to `*.json` files (`pin.json`, `state.json`) on Apache.
 
-- **timer-bl4ckdust.html**
-  - Displays the countdown timer.
-  - Changes background color based on the remaining time.
-  - Alerts the user when the timer has expired and starts counting the minutes past the expiration.
+## Setup & Usage
 
-## Usage
-1. Open `entrypoint.html` in your web browser.
-2. Enter the desired timer duration in minutes in the input field.
-3. Click the "Start Timer" button to begin the countdown.
-4. The timer will display the remaining time and change colors as it progresses.
-5. Once the timer reaches zero, it will notify you that the time has expired and will start counting how many minutes have passed.
+1. Host the folder on any PHP 7.4+ web server (Apache, Nginx, or `php -S`).
+2. Open `timer.html` on the stage/display screen.
+3. Open `control.html` on a phone, tablet, or media-booth browser.
+4. Enter the default PIN (`1234`) and immediately change it using the **PIN** button in the top-right bar.
 
-## Requirements
-- A modern web browser (Chrome, Firefox, Safari, etc.) to run the application.
-- Internet connection to load Bootstrap CSS and JS from CDN.
-
-## Installation
-To run the application locally:
-1. Download the project files.
-2. Open `entrypoint.html` in your web browser to start using the timer.
-
-## License
-This project is open-source and available for anyone to use and modify. 
-
-Feel free to contribute to the project or suggest improvements!
-
-## Acknowledgments
-- Bootstrap for styling the application.
-- JavaScript for implementing the timer functionality.
+> **Nginx note:** `.htaccess` only applies to Apache. On Nginx, add a rule blocking direct access to `\.json$` files in this directory so `pin.json` and `state.json` cannot be read directly.

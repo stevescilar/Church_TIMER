@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New Year Countdown</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --bg: #04060d;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --gold: #f5b942;
+        --gold-soft: rgba(245, 185, 66, 0.16);
+        --border: rgba(255, 255, 255, 0.12);
+      }
+
+      html, body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+      }
+
+      #fireworksCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        display: block;
+      }
+
+      .stage {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(1.5rem, 4vw, 4rem);
+        text-align: center;
+        pointer-events: none;
+      }
+
+      .year-kicker {
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(2rem, min(6vw, 12vh), 6rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.08;
+        max-width: 94vw;
+        margin-bottom: clamp(1rem, 3vh, 2.5rem);
+        background: linear-gradient(90deg, #f5b942 0%, #fff7d6 35%, #f5b942 65%, #fde68a 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 4px 24px rgba(245, 185, 66, 0.28));
+        animation: shimmerFlow 4.5s linear infinite, gentleFloat 3.6s ease-in-out infinite;
+      }
+
+      /* Standard D:H:M:S grid */
+      .countdown-grid {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: clamp(0.75rem, 2.8vw, 2.75rem);
+        flex-wrap: wrap;
+      }
+      .countdown-grid.hidden { display: none; }
+
+      .unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: clamp(68px, 14vw, 240px);
+      }
+      .unit.hidden { display: none; }
+
+      .unit-val {
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(4.5rem, min(15vw, 36vh), 20rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        text-shadow: 0 4px 32px rgba(0, 0, 0, 0.7);
+      }
+
+      .unit-label {
+        margin-top: clamp(0.5rem, 1.4vh, 1.1rem);
+        font-size: clamp(1.25rem, 2.8vw, 3rem);
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .sep {
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(3.5rem, min(11vw, 26vh), 14rem);
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.28);
+        line-height: 0.95;
+        align-self: flex-start;
+        padding-top: 0.04em;
+      }
+      .sep.hidden { display: none; }
+
+      /* Final 10 seconds */
+      .final-count {
+        display: none;
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(10rem, min(36vw, 56vh), 36rem);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 0.9;
+        color: var(--gold);
+        text-shadow: 0 0 70px rgba(245, 185, 66, 0.45), 0 8px 40px rgba(0, 0, 0, 0.85);
+      }
+      .final-count.active {
+        display: block;
+        animation: beatIn 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes beatIn {
+        0%   { transform: scale(1.28); opacity: 0.65; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+
+      /* Midnight celebration */
+      .celebration {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(0.75rem, 2.2vh, 1.75rem);
+        max-width: 96vw;
+      }
+      .celebration.active {
+        display: flex;
+      }
+
+      .celebrate-title {
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(3.5rem, min(13vw, 22vh), 16rem);
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        background: linear-gradient(90deg, #ffffff 0%, #fde68a 30%, #ffffff 55%, #f5b942 80%, #ffffff 100%);
+        background-size: 240% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.85));
+        animation: riseIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both, shimmerFlow 3.5s linear infinite;
+      }
+      .celebrate-year {
+        font-family: "Barlow", sans-serif;
+        font-size: clamp(6rem, min(26vw, 42vh), 32rem);
+        font-weight: 800;
+        line-height: 0.9;
+        letter-spacing: -0.03em;
+        color: var(--gold);
+        text-shadow: 0 0 70px rgba(245, 185, 66, 0.5), 0 10px 44px rgba(0, 0, 0, 0.85);
+        animation: yearPop 0.9s cubic-bezier(0.22, 1.25, 0.36, 1) 0.15s both, yearGlow 2.4s ease-in-out 1s infinite alternate;
+      }
+      .celebrate-sub {
+        font-size: clamp(2rem, min(5.8vw, 11vh), 6rem);
+        font-weight: 600;
+        line-height: 1.15;
+        color: #f1f5f9;
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+        animation: riseIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both, gentleFloat 4s ease-in-out 1.2s infinite;
+      }
+
+      .sub-caption {
+        margin-top: clamp(1.5rem, 3.5vh, 3rem);
+        font-size: clamp(1.4rem, min(3.2vw, 6vh), 3.2rem);
+        font-weight: 500;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .sub-caption.hidden { display: none; }
+
+      @keyframes shimmerFlow {
+        from { background-position: 200% 50%; }
+        to   { background-position: -40% 50%; }
+      }
+      @keyframes gentleFloat {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-6px); }
+      }
+      @keyframes riseIn {
+        from { opacity: 0; transform: translateY(28px) scale(0.95); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes yearPop {
+        from { opacity: 0; transform: scale(0.65); }
+        to   { opacity: 1; transform: scale(1); }
+      }
+      @keyframes yearGlow {
+        from {
+          transform: scale(1);
+          text-shadow: 0 0 50px rgba(245, 185, 66, 0.38), 0 10px 44px rgba(0, 0, 0, 0.85);
+        }
+        to {
+          transform: scale(1.03);
+          text-shadow: 0 0 100px rgba(245, 185, 66, 0.78), 0 10px 44px rgba(0, 0, 0, 0.85);
+        }
+      }
+
+      /* Subtle hover/tap controls */
+      .controls {
+        position: fixed;
+        bottom: 1.25rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 10px;
+        background: rgba(10, 14, 26, 0.86);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        pointer-events: auto;
+      }
+      body:hover .controls,
+      .controls.force-show,
+      .controls:focus-within {
+        opacity: 1;
+      }
+      .ctrl-btn {
+        padding: 7px 13px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        font-family: inherit;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .ctrl-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.25);
+      }
+      .ctrl-btn.active {
+        background: var(--gold-soft);
+        border-color: rgba(245, 185, 66, 0.55);
+        color: var(--gold);
+      }
+
+      /* Edit title modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background: rgba(0, 0, 0, 0.7);
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal-card {
+        width: 100%;
+        max-width: 380px;
+        background: #0f172a;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        padding: 1.4rem;
+        color: #f8fafc;
+      }
+      .modal-title {
+        font-family: "Barlow", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+      .field { margin-bottom: 0.85rem; text-align: left; }
+      .field label {
+        display: block;
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-bottom: 0.3rem;
+      }
+      .field input {
+        width: 100%;
+        padding: 9px 11px;
+        font-size: 0.92rem;
+        font-family: inherit;
+        background: #020617;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        color: #f8fafc;
+        outline: none;
+      }
+      .field input:focus { border-color: var(--gold); }
+      .modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 1rem;
+      }
+      .modal-cancel {
+        padding: 9px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 8px;
+        color: #e2e8f0;
+        cursor: pointer;
+      }
+      .modal-save {
+        padding: 9px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: var(--gold);
+        border: none;
+        border-radius: 8px;
+        color: #111827;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+    <main class="stage">
+      <div class="year-kicker" id="headingText">Counting Down to 2027</div>
+
+      <div class="countdown-grid" id="countdownGrid">
+        <div class="unit" id="daysUnit">
+          <div class="unit-val" id="daysVal">00</div>
+          <div class="unit-label">Days</div>
+        </div>
+        <div class="sep" id="daysSep">:</div>
+
+        <div class="unit" id="hoursUnit">
+          <div class="unit-val" id="hoursVal">00</div>
+          <div class="unit-label">Hours</div>
+        </div>
+        <div class="sep" id="hoursSep">:</div>
+
+        <div class="unit">
+          <div class="unit-val" id="minsVal">00</div>
+          <div class="unit-label">Minutes</div>
+        </div>
+        <div class="sep">:</div>
+
+        <div class="unit">
+          <div class="unit-val" id="secsVal">00</div>
+          <div class="unit-label">Seconds</div>
+        </div>
+      </div>
+
+      <div class="final-count" id="finalCount">10</div>
+
+      <div class="celebration" id="celebrationBox">
+        <div class="celebrate-title">Happy New Year</div>
+        <div class="celebrate-year" id="celebrateYear">2027</div>
+        <div class="celebrate-sub" id="celebrateSub">Welcome to a blessed new year</div>
+      </div>
+
+      <div class="sub-caption" id="subCaption"></div>
+    </main>
+
+    <div class="controls" id="controlsBar">
+      <button type="button" class="ctrl-btn" id="testBtn" onclick="toggleTestMode()">Test 10s</button>
+      <button type="button" class="ctrl-btn" id="soundBtn" onclick="toggleSound()">Sound: Off</button>
+      <button type="button" class="ctrl-btn" onclick="openEditModal()">Edit Text</button>
+      <button type="button" class="ctrl-btn" id="fsBtn" onclick="toggleFullscreen()">Fullscreen</button>
+    </div>
+
+    <div class="modal-backdrop" id="editModal" onclick="if (event.target === this) closeEditModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-title" id="editModalTitle">Customize Display Text</div>
+        <div class="field">
+          <label for="headingInput">Countdown Heading</label>
+          <input type="text" id="headingInput" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="subInput">New Year Subtitle</label>
+          <input type="text" id="subInput" maxlength="100" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" onclick="closeEditModal()">Cancel</button>
+          <button type="button" class="modal-save" onclick="saveText()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ── Target Year & Text Config ────────────────────────────
+      const STORE_KEY = 'ny_countdown_cfg_v1';
+
+      function getUpcomingTarget() {
+        const now = new Date();
+        // If it's Jan 1 within the first 6 hours, stay in celebration for this year
+        if (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() < 6) {
+          return {
+            year: now.getFullYear(),
+            targetMs: new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0).getTime()
+          };
+        }
+        const nextYear = now.getFullYear() + 1;
+        return {
+          year: nextYear,
+          targetMs: new Date(nextYear, 0, 1, 0, 0, 0, 0).getTime()
+        };
+      }
+
+      const liveTarget = getUpcomingTarget();
+      let targetMs = liveTarget.targetMs;
+      let targetYear = liveTarget.year;
+      let testMode = false;
+
+      const params = new URLSearchParams(window.location.search);
+      let savedCfg = {};
+      try {
+        savedCfg = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+      } catch (e) {}
+
+      let headingText = params.get('title') || savedCfg.heading || `Counting Down to ${targetYear}`;
+      let celebrateSubText = params.get('sub') || savedCfg.sub || 'Welcome to a blessed new year';
+
+      function applyCustomText() {
+        document.getElementById('headingText').textContent = headingText;
+        document.getElementById('celebrateYear').textContent = String(targetYear);
+        document.getElementById('celebrateSub').textContent = celebrateSubText;
+        document.title = `New Year ${targetYear} Countdown`;
+      }
+      applyCustomText();
+
+      // ── Sound Synthesis (Web Audio API — offline) ────────────
+      let soundOn = false;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        if (soundOn) ensureAudio();
+        const btn = document.getElementById('soundBtn');
+        btn.textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+        btn.classList.toggle('active', soundOn);
+      }
+
+      function playFireworkBoom(intensity = 1) {
+        if (!soundOn || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+
+          // Low boom
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(115 * intensity, now);
+          osc.frequency.exponentialRampToValueAtTime(28, now + 0.45);
+          oscGain.gain.setValueAtTime(0.22 * intensity, now);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(oscGain).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.5);
+
+          // Burst noise crackle
+          const bufLen = Math.floor(audioCtx.sampleRate * 0.35);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(900, now);
+
+          const nGain = audioCtx.createGain();
+          nGain.gain.setValueAtTime(0.16 * intensity, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+          src.connect(filter).connect(nGain).connect(audioCtx.destination);
+          src.start(now);
+        } catch (e) {}
+      }
+
+      // ── Fireworks Canvas Engine ──────────────────────────────
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas.getContext('2d');
+      let cw = 0;
+      let ch = 0;
+      let dpr = 1;
+
+      const stars = [];
+      const rockets = [];
+      const particles = [];
+      const PALETTES = [
+        ['#f5b942', '#fde68a', '#ffffff'],
+        ['#fb7185', '#f43f5e', '#ffe4e6'],
+        ['#38bdf8', '#7dd3fc', '#ffffff'],
+        ['#4ade80', '#bbf7d0', '#f5b942'],
+        ['#c084fc', '#e879f9', '#fae8ff'],
+        ['#fb923c', '#facc15', '#fffbeb']
+      ];
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        stars.length = 0;
+        const starCount = Math.min(140, Math.floor((cw * ch) / 14000));
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * cw,
+            y: Math.random() * ch * 0.85,
+            r: 0.6 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.015 + Math.random() * 0.03
+          });
+        }
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function launchRocket(forceCenter = false) {
+        const x = forceCenter
+          ? cw * (0.25 + Math.random() * 0.5)
+          : cw * (0.1 + Math.random() * 0.8);
+        const targetY = ch * (0.14 + Math.random() * 0.36);
+        const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        const speed = 9.5 + Math.random() * 4.5;
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.24;
+
+        rockets.push({
+          x,
+          y: ch + 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          targetY,
+          palette,
+          trail: []
+        });
+      }
+
+      function explodeRocket(r) {
+        const styleRoll = Math.random();
+        const isRing = styleRoll < 0.22;
+        const isDouble = styleRoll >= 0.22 && styleRoll < 0.45;
+        const count = isRing ? 56 : 78 + Math.floor(Math.random() * 34);
+
+        playFireworkBoom(isDouble ? 1.15 : 0.9);
+
+        for (let i = 0; i < count; i++) {
+          const angle = isRing
+            ? (i / count) * Math.PI * 2
+            : Math.random() * Math.PI * 2;
+          const speed = isRing
+            ? 4.6 + Math.random() * 0.6
+            : 1.5 + Math.random() * 5.8;
+          const color = r.palette[Math.floor(Math.random() * r.palette.length)];
+
+          particles.push({
+            x: r.x,
+            y: r.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.012,
+            gravity: isRing ? 0.055 : 0.085,
+            drag: 0.972,
+            size: 1.6 + Math.random() * 2.1,
+            color,
+            twinkle: Math.random() < 0.35,
+            px: r.x,
+            py: r.y
+          });
+        }
+
+        if (isDouble) {
+          const innerCount = 34;
+          const innerColor = '#ffffff';
+          for (let i = 0; i < innerCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1 + Math.random() * 2.8;
+            particles.push({
+              x: r.x,
+              y: r.y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              alpha: 1,
+              decay: 0.018 + Math.random() * 0.012,
+              gravity: 0.06,
+              drag: 0.96,
+              size: 1.4 + Math.random() * 1.4,
+              color: innerColor,
+              twinkle: true,
+              px: r.x,
+              py: r.y
+            });
+          }
+        }
+      }
+
+      let currentStageMode = 'countdown'; // 'countdown' | 'final10' | 'celebrate'
+      let fireworkBurstTimer = 0;
+      let celebrateStartTime = 0;
+
+      function triggerMidnightSalvo() {
+        celebrateStartTime = performance.now();
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => launchRocket(true), i * 160);
+        }
+      }
+
+      function animateFrame(nowTs) {
+        requestAnimationFrame(animateFrame);
+
+        // Soft motion-trail fade
+        ctx.fillStyle = currentStageMode === 'celebrate'
+          ? 'rgba(4, 6, 13, 0.2)'
+          : 'rgba(4, 6, 13, 0.32)';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Twinkling background stars
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const a = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Launch cadence by phase
+        if (currentStageMode === 'celebrate') {
+          const elapsed = nowTs - celebrateStartTime;
+          const interval = elapsed < 12000 ? 280 : 620;
+          if (nowTs - fireworkBurstTimer > interval) {
+            fireworkBurstTimer = nowTs;
+            launchRocket(elapsed < 8000);
+            if (elapsed < 10000 && Math.random() < 0.45) {
+              launchRocket(true);
+            }
+          }
+        } else if (currentStageMode === 'final10') {
+          if (nowTs - fireworkBurstTimer > 1100) {
+            fireworkBurstTimer = nowTs;
+            launchRocket(false);
+          }
+        } else {
+          // Subtle ambient rocket occasionally before midnight
+          if (nowTs - fireworkBurstTimer > 6500) {
+            fireworkBurstTimer = nowTs;
+            if (Math.random() < 0.55) launchRocket(false);
+          }
+        }
+
+        // Update rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 7) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.14;
+
+          ctx.strokeStyle = r.palette[0];
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let t = 0; t < r.trail.length; t++) {
+            const pt = r.trail[t];
+            if (t === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          }
+          ctx.lineTo(r.x, r.y);
+          ctx.stroke();
+
+          if (r.vy >= 0 || r.y <= r.targetY) {
+            explodeRocket(r);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.px = p.x;
+          p.py = p.y;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          const drawAlpha = p.twinkle && Math.random() < 0.25 ? p.alpha * 0.35 : p.alpha;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, drawAlpha);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p.px, p.py);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(animateFrame);
+
+      // ── Countdown Logic ──────────────────────────────────────
+      function pad(n) { return String(n).padStart(2, '0'); }
+
+      let lastFinalNum = -1;
+      let celebrated = false;
+
+      function updateCountdown() {
+        const now = Date.now();
+        const diff = targetMs - now;
+
+        const headingEl   = document.getElementById('headingText');
+        const gridEl      = document.getElementById('countdownGrid');
+        const finalEl     = document.getElementById('finalCount');
+        const celebrateEl = document.getElementById('celebrationBox');
+        const subCapEl    = document.getElementById('subCaption');
+
+        if (diff <= 0) {
+          currentStageMode = 'celebrate';
+          headingEl.style.display = 'none';
+          gridEl.classList.add('hidden');
+          finalEl.classList.remove('active');
+          celebrateEl.classList.add('active');
+          subCapEl.classList.add('hidden');
+
+          if (!celebrated) {
+            celebrated = true;
+            triggerMidnightSalvo();
+          }
+          return;
+        }
+
+        celebrated = false;
+        celebrateEl.classList.remove('active');
+        headingEl.style.display = '';
+
+        const totalSec = Math.ceil(diff / 1000);
+
+        if (totalSec <= 10) {
+          currentStageMode = 'final10';
+          gridEl.classList.add('hidden');
+          subCapEl.classList.add('hidden');
+
+          if (totalSec !== lastFinalNum) {
+            lastFinalNum = totalSec;
+            finalEl.classList.remove('active');
+            void finalEl.offsetWidth;
+            finalEl.textContent = String(totalSec);
+            finalEl.classList.add('active');
+          }
+          return;
+        }
+
+        lastFinalNum = -1;
+        currentStageMode = 'countdown';
+        finalEl.classList.remove('active');
+        gridEl.classList.remove('hidden');
+        subCapEl.classList.remove('hidden');
+
+        const days  = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins  = Math.floor((diff % 3600000) / 60000);
+        const secs  = Math.floor((diff % 60000) / 1000);
+
+        document.getElementById('daysVal').textContent  = pad(days);
+        document.getElementById('hoursVal').textContent = pad(hours);
+        document.getElementById('minsVal').textContent  = pad(mins);
+        document.getElementById('secsVal').textContent  = pad(secs);
+
+        const hideDays = days === 0;
+        document.getElementById('daysUnit').classList.toggle('hidden', hideDays);
+        document.getElementById('daysSep').classList.toggle('hidden', hideDays);
+
+        const hideHours = hideDays && hours === 0;
+        document.getElementById('hoursUnit').classList.toggle('hidden', hideHours);
+        document.getElementById('hoursSep').classList.toggle('hidden', hideHours);
+
+        const nowTime = new Date(now).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+        subCapEl.textContent = testMode ? `Rehearsal test mode  ·  ${nowTime}` : `Current time  ·  ${nowTime}`;
+      }
+
+      updateCountdown();
+      setInterval(updateCountdown, 200);
+
+      // ── Rehearsal Test, Fullscreen & Text Modal ──────────────
+      function toggleTestMode() {
+        const btn = document.getElementById('testBtn');
+        testMode = !testMode;
+        if (testMode) {
+          targetMs = Date.now() + 10900;
+          celebrated = false;
+          lastFinalNum = -1;
+          btn.textContent = 'Back to Live';
+          btn.classList.add('active');
+        } else {
+          const fresh = getUpcomingTarget();
+          targetMs = fresh.targetMs;
+          targetYear = fresh.year;
+          celebrated = false;
+          lastFinalNum = -1;
+          btn.textContent = 'Test 10s';
+          btn.classList.remove('active');
+          applyCustomText();
+        }
+        updateCountdown();
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      document.addEventListener('fullscreenchange', () => {
+        document.getElementById('fsBtn').textContent =
+          document.fullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+      });
+
+      function openEditModal() {
+        document.getElementById('headingInput').value = headingText;
+        document.getElementById('subInput').value = celebrateSubText;
+        document.getElementById('editModal').classList.add('open');
+        document.getElementById('headingInput').focus();
+      }
+      function closeEditModal() {
+        document.getElementById('editModal').classList.remove('open');
+      }
+      function saveText() {
+        const h = document.getElementById('headingInput').value.trim();
+        const s = document.getElementById('subInput').value.trim();
+        headingText = h || `Counting Down to ${targetYear}`;
+        celebrateSubText = s || 'Welcome to a blessed new year';
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify({ heading: headingText, sub: celebrateSubText }));
+        } catch (e) {}
+        applyCustomText();
+        closeEditModal();
+      }
+
+      // Tap screen to reveal controls on touch displays
+      let ctrlHideTimer = null;
+      document.addEventListener('click', e => {
+        if (e.target.closest('.controls') || e.target.closest('.modal-card')) return;
+        const bar = document.getElementById('controlsBar');
+        bar.classList.add('force-show');
+        clearTimeout(ctrlHideTimer);
+        ctrlHideTimer = setTimeout(() => bar.classList.remove('force-show'), 4000);
+      });
+
+      // Keep screen awake if supported
+      async function keepAwake() {
+        try {
+          if ('wakeLock' in navigator) {
+            await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      }
+      keepAwake();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') keepAwake();
+      });
+    </script>
+  </body>
+</html>

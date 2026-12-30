@@ -54,15 +54,19 @@
         font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;
       }
 
-      /* Lock button */
-      .lock-badge {
-        display: none;
+      /* Topbar actions */
+      .topbar-actions { display: flex; align-items: center; gap: 6px; }
+      .topbar-btn {
         font-size: 0.8rem; font-weight: 500; color: var(--text-muted);
         background: var(--surface); border: 1px solid var(--border);
-        border-radius: 8px; padding: 6px 12px; cursor: pointer;
+        border-radius: 8px; padding: 6px 11px; cursor: pointer;
         font-family: inherit;
         transition: color 0.15s, border-color 0.15s, background 0.15s;
       }
+      .topbar-btn:hover {
+        color: var(--text); border-color: #cbc5b9; background: var(--surface-muted);
+      }
+      .lock-badge { display: none; }
       .lock-badge:hover {
         color: var(--danger); border-color: #eab8b8; background: #fdf6f6;
       }
@@ -305,6 +309,111 @@
         font-size: 0.76rem; color: var(--text-muted);
         font-variant-numeric: tabular-nums;
       }
+      .live-head-row {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; margin-bottom: 0.65rem;
+      }
+      .live-head-row .live-card-label { margin-bottom: 0; }
+      .live-pills { display: flex; align-items: center; gap: 6px; }
+      .live-pill {
+        display: none; padding: 2px 8px; border-radius: 99px;
+        font-size: 0.72rem; font-weight: 600;
+        background: var(--accent-soft); color: var(--accent);
+      }
+      .live-pill.show { display: inline-block; }
+      .live-pill.paused { background: #fef3c7; color: #b45309; }
+
+      .live-actions {
+        display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr;
+        gap: 6px; margin-top: 0.85rem;
+      }
+      .live-action-btn {
+        padding: 9px 6px; font-size: 0.8rem; font-weight: 600;
+        font-family: inherit; border-radius: 8px; cursor: pointer;
+        border: 1px solid var(--border); background: var(--surface-muted);
+        color: var(--text); transition: background 0.15s, border-color 0.15s;
+      }
+      .live-action-btn:hover { background: var(--accent-soft); border-color: #d6c3a8; }
+      .live-action-btn.primary {
+        background: var(--text); border-color: var(--text); color: #fff;
+      }
+      .live-action-btn.primary:hover { background: #292524; }
+      .live-action-btn.is-paused {
+        background: var(--success); border-color: var(--success); color: #fff;
+      }
+      .live-action-btn.is-paused:hover { background: #1e6b48; }
+
+      /* Session label row */
+      .label-row {
+        display: flex; gap: 6px; margin-bottom: 0.9rem;
+      }
+      .label-input {
+        flex: 1; padding: 9px 12px; font-size: 0.86rem; font-family: inherit;
+        background: var(--surface-muted); border: 1px solid var(--border);
+        border-radius: 8px; color: var(--text); outline: none;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .label-input:focus { border-color: var(--accent); background: #fff; }
+      .label-apply-btn {
+        padding: 9px 12px; font-size: 0.8rem; font-weight: 600;
+        font-family: inherit; background: var(--surface-muted);
+        border: 1px solid var(--border); border-radius: 8px;
+        color: var(--text); cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .label-apply-btn:hover { background: var(--accent-soft); border-color: #d6c3a8; }
+
+      /* Change PIN modal */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 250;
+        display: none; align-items: center; justify-content: center;
+        padding: 1.25rem; background: rgba(28, 25, 23, 0.45);
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal-card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 14px; padding: 1.5rem;
+        width: 100%; max-width: 360px;
+        box-shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
+      }
+      .modal-title {
+        font-family: "Barlow", sans-serif; font-size: 1.15rem; font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+      .modal-sub {
+        font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;
+      }
+      .modal-field { margin-bottom: 0.75rem; }
+      .modal-field label {
+        display: block; font-size: 0.78rem; font-weight: 500;
+        color: var(--text-muted); margin-bottom: 0.3rem;
+      }
+      .modal-field input {
+        width: 100%; padding: 10px 12px; font-size: 0.95rem;
+        font-family: inherit; background: var(--surface-muted);
+        border: 1px solid var(--border); border-radius: 8px;
+        color: var(--text); outline: none;
+      }
+      .modal-field input:focus { border-color: var(--accent); background: #fff; }
+      .modal-error {
+        font-size: 0.8rem; color: var(--danger); min-height: 1.15em;
+        margin-bottom: 0.65rem;
+      }
+      .modal-actions {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      }
+      .modal-cancel {
+        padding: 10px; font-size: 0.85rem; font-weight: 500;
+        font-family: inherit; background: var(--surface-muted);
+        border: 1px solid var(--border); border-radius: 8px;
+        color: var(--text); cursor: pointer;
+      }
+      .modal-save {
+        padding: 10px; font-size: 0.85rem; font-weight: 600;
+        font-family: inherit; background: var(--accent);
+        border: none; border-radius: 8px; color: #fff; cursor: pointer;
+      }
+      .modal-save:hover { background: var(--accent-hover); }
 
       /* PIN Gate */
       #pinGate {
@@ -380,11 +489,11 @@
         <div class="pin-title">Advancement Timer</div>
         <div class="pin-sub">Enter PIN to continue</div>
 
-        <div class="pin-dots">
-          <div class="pin-dot" id="dot0"></div>
-          <div class="pin-dot" id="dot1"></div>
-          <div class="pin-dot" id="dot2"></div>
-          <div class="pin-dot" id="dot3"></div>
+        <div class="pin-dots" id="pinDots">
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
+          <div class="pin-dot"></div>
         </div>
 
         <div class="pin-keypad">
@@ -412,7 +521,10 @@
           <div class="page-title">Advancement Timer</div>
           <div class="page-sub">Remote control</div>
         </div>
-        <button type="button" class="lock-badge" id="lockBadge" onclick="pinLock()" title="Lock controls">Lock</button>
+        <div class="topbar-actions">
+          <button type="button" class="topbar-btn" id="pinModalBtn" onclick="openPinModal()" title="Change PIN">PIN</button>
+          <button type="button" class="topbar-btn lock-badge" id="lockBadge" onclick="pinLock()" title="Lock controls">Lock</button>
+        </div>
       </div>
 
       <!-- Connection status -->
@@ -424,10 +536,16 @@
         <span id="serverState">—</span>
       </div>
 
-      <!-- Live remaining time — shown when a timer is active -->
+      <!-- Live remaining time — shown when a timer is active or paused -->
       <div class="live-card" id="liveCard">
-        <div class="live-card-label">On screen now</div>
-        <div class="live-time" id="liveTime">00:00:00</div>
+        <div class="live-head-row">
+          <div class="live-card-label">On screen now</div>
+          <div class="live-pills">
+            <span class="live-pill" id="liveLabelPill"></span>
+            <span class="live-pill paused" id="livePausedPill">Paused</span>
+          </div>
+        </div>
+        <div class="live-time" id="liveTime">00:00</div>
         <div class="live-overtime" id="liveOvertime"></div>
         <div class="live-bar-bg">
           <div class="live-bar-fill" id="liveBar"></div>
@@ -435,6 +553,12 @@
         <div class="live-stats">
           <span id="liveDuration">—</span>
           <span id="liveElapsed">Elapsed: —</span>
+        </div>
+        <div class="live-actions">
+          <button type="button" class="live-action-btn primary" id="pauseBtn" onclick="togglePause()">Pause</button>
+          <button type="button" class="live-action-btn" onclick="adjustMinutes(-1)">-1m</button>
+          <button type="button" class="live-action-btn" onclick="adjustMinutes(1)">+1m</button>
+          <button type="button" class="live-action-btn" onclick="adjustMinutes(5)">+5m</button>
         </div>
       </div>
 
@@ -445,6 +569,11 @@
         <div class="duration-wrap">
           <input type="number" class="duration-input" id="minutesInput" placeholder="45" min="1" max="600" />
           <div class="duration-unit">min</div>
+        </div>
+
+        <div class="label-row">
+          <input type="text" class="label-input" id="labelInput" maxlength="60" placeholder="Session or speaker label (optional)" />
+          <button type="button" class="label-apply-btn" onclick="applyLabel()">Set</button>
         </div>
 
         <div class="presets">
@@ -510,10 +639,34 @@
 
     <div class="toast" id="toast"></div>
 
+    <!-- Change PIN modal -->
+    <div class="modal-backdrop" id="pinModal" onclick="if (event.target === this) closePinModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+        <div class="modal-title" id="pinModalTitle">Change PIN</div>
+        <div class="modal-sub">Choose a 4–8 character PIN for remote access.</div>
+        <div class="modal-field">
+          <label for="curPinInput">Current PIN</label>
+          <input type="password" id="curPinInput" inputmode="numeric" autocomplete="current-password" />
+        </div>
+        <div class="modal-field">
+          <label for="newPinInput">New PIN</label>
+          <input type="password" id="newPinInput" inputmode="numeric" minlength="4" maxlength="8" autocomplete="new-password" />
+        </div>
+        <div class="modal-field">
+          <label for="confirmPinInput">Confirm new PIN</label>
+          <input type="password" id="confirmPinInput" inputmode="numeric" minlength="4" maxlength="8" autocomplete="new-password" />
+        </div>
+        <div class="modal-error" id="pinModalError"></div>
+        <div class="modal-actions">
+          <button type="button" class="modal-cancel" onclick="closePinModal()">Cancel</button>
+          <button type="button" class="modal-save" id="savePinBtn" onclick="saveNewPin()">Save PIN</button>
+        </div>
+      </div>
+    </div>
+
     <script>
       const STATE_URL  = 'state.php';
       const POLL_MS    = 3000;
-      const SESSION_KEY = 'timer_pin_ok';
 
       let pollInterval = null;
       let sessionPin   = '';   // PIN held in memory for the session
@@ -528,11 +681,7 @@
         if (pinBuffer.length >= MAX_PIN) return;
         pinBuffer += d;
         updateDots();
-        if (pinBuffer.length >= 4) {
-          // Auto-submit once 4+ digits entered and user taps Enter,
-          // but also allow longer PINs — auto-submit at MAX_PIN
-          if (pinBuffer.length === MAX_PIN) pinSubmit();
-        }
+        if (pinBuffer.length === MAX_PIN) pinSubmit();
       }
 
       function pinDel() {
@@ -541,12 +690,21 @@
         clearPinError();
       }
 
-      function updateDots() {
-        for (let i = 0; i < 4; i++) {
-          const dot = document.getElementById('dot' + i);
-          dot.classList.toggle('filled', i < pinBuffer.length);
-          dot.classList.remove('error');
+      function updateDots(isError = false) {
+        const wrap = document.getElementById('pinDots');
+        const count = Math.max(4, Math.min(MAX_PIN, pinBuffer.length));
+        while (wrap.children.length < count) {
+          const d = document.createElement('div');
+          d.className = 'pin-dot';
+          wrap.appendChild(d);
         }
+        while (wrap.children.length > count) {
+          wrap.removeChild(wrap.lastElementChild);
+        }
+        Array.from(wrap.children).forEach((dot, i) => {
+          dot.classList.toggle('filled', !isError && i < pinBuffer.length);
+          dot.classList.toggle('error', isError);
+        });
       }
 
       function clearPinError() {
@@ -555,15 +713,9 @@
 
       function showPinError(msg) {
         pinBuffer = '';
-        updateDots();
-        const el = document.getElementById('pinError');
-        el.textContent = msg;
-        // Flash dots red
-        for (let i = 0; i < 4; i++) {
-          const dot = document.getElementById('dot' + i);
-          dot.classList.add('error');
-          setTimeout(() => dot.classList.remove('error'), 600);
-        }
+        document.getElementById('pinError').textContent = msg;
+        updateDots(true);
+        setTimeout(() => updateDots(false), 600);
       }
 
       async function pinSubmit() {
@@ -586,10 +738,11 @@
 
           if (data.ok) {
             sessionPin = attempt;
-            sessionStorage.setItem(SESSION_KEY, '1');
             unlockUI();
+          } else if (res.status === 429) {
+            showPinError(data.error || 'Too many attempts — wait a few minutes');
           } else {
-            showPinError('Incorrect PIN — try again');
+            showPinError(data.error || 'Incorrect PIN — try again');
           }
         } catch (e) {
           showPinError('Cannot reach server');
@@ -599,15 +752,14 @@
       function unlockUI() {
         document.querySelector('.page').classList.add('unlocked');
         document.getElementById('pinGate').classList.add('hidden');
-        document.getElementById('lockBadge').style.display = 'block';
-        // Start polling now that we're in
+        document.getElementById('lockBadge').style.display = 'inline-block';
         pollState();
         pollInterval = setInterval(pollState, POLL_MS);
       }
 
       function pinLock() {
         sessionPin = '';
-        sessionStorage.removeItem(SESSION_KEY);
+        closePinModal();
         if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
         if (liveInterval) { clearInterval(liveInterval); liveInterval = null; }
         if (noticeTimer)  { clearInterval(noticeTimer);  noticeTimer  = null; }
@@ -625,16 +777,66 @@
           if (e.key >= '0' && e.key <= '9') pinKey(e.key);
           else if (e.key === 'Backspace') pinDel();
           else if (e.key === 'Enter') pinSubmit();
+        } else if (e.key === 'Escape' && document.getElementById('pinModal').classList.contains('open')) {
+          closePinModal();
         }
       });
 
-      // On page load — if session was already authenticated, skip PIN
-      // (sessionStorage clears on tab close, so this only persists within same tab session)
-      if (sessionStorage.getItem(SESSION_KEY) === '1') {
-        // We don't have the PIN anymore after a hard refresh — must re-enter
-        // sessionStorage flag only skips gate if PIN is still in memory (same session)
-        // Since JS restarts on refresh, we always ask again for security
-        sessionStorage.removeItem(SESSION_KEY);
+      // ════════════════════════════════════════════
+      // CHANGE PIN MODAL
+      // ════════════════════════════════════════════
+      function openPinModal() {
+        document.getElementById('curPinInput').value = sessionPin;
+        document.getElementById('newPinInput').value = '';
+        document.getElementById('confirmPinInput').value = '';
+        document.getElementById('pinModalError').textContent = '';
+        document.getElementById('pinModal').classList.add('open');
+        document.getElementById('newPinInput').focus();
+      }
+
+      function closePinModal() {
+        document.getElementById('pinModal').classList.remove('open');
+      }
+
+      async function saveNewPin() {
+        const cur  = document.getElementById('curPinInput').value;
+        const next = document.getElementById('newPinInput').value;
+        const conf = document.getElementById('confirmPinInput').value;
+        const err  = document.getElementById('pinModalError');
+
+        if (!cur) { err.textContent = 'Enter your current PIN'; return; }
+        if (next.length < 4 || next.length > 8) { err.textContent = 'New PIN must be 4–8 characters'; return; }
+        if (next !== conf) { err.textContent = 'New PINs do not match'; return; }
+
+        const btn = document.getElementById('savePinBtn');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        err.textContent = '';
+
+        try {
+          const res = await fetch(STATE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command: 'set-pin', pin: cur, new_pin: next })
+          });
+          const data = await res.json();
+
+          if (res.status === 401) { err.textContent = 'Current PIN is incorrect'; return; }
+          if (res.status === 429) { err.textContent = data.error || 'Too many attempts'; return; }
+
+          if (data.ok) {
+            sessionPin = next;
+            closePinModal();
+            showToast('PIN updated', 'success');
+          } else {
+            err.textContent = data.error || 'Could not update PIN';
+          }
+        } catch (e) {
+          err.textContent = 'Cannot reach server';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Save PIN';
+        }
       }
 
       // ════════════════════════════════════════════
@@ -667,6 +869,24 @@
       let clockOffsetMs = 0;
       function getNowMs() { return Date.now() + clockOffsetMs; }
 
+      async function postAuthed(payload) {
+        const res = await fetch(STATE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...payload, pin: sessionPin })
+        });
+        const data = await res.json();
+        if (res.status === 401) { pinLock(); return null; }
+        if (res.status === 429) {
+          showToast(data.error || 'Too many failed attempts', 'error');
+          return null;
+        }
+        if (data.state && data.state.serverTime) {
+          clockOffsetMs = data.state.serverTime * 1000 - Date.now();
+        }
+        return data;
+      }
+
       async function sendStart() {
         const val = parseInt(document.getElementById('minutesInput').value);
         if (!val || val < 1 || val > 600) {
@@ -674,27 +894,18 @@
           return;
         }
 
-        const btn = document.getElementById('sendBtn');
+        const label = document.getElementById('labelInput').value.trim();
+        const btn   = document.getElementById('sendBtn');
         btn.disabled = true;
         btn.textContent = 'Sending…';
 
         try {
-          const res  = await fetch(STATE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ command: 'start', minutes: val, pin: sessionPin })
-          });
-          const data = await res.json();
-
-          if (res.status === 401) { pinLock(); return; }
+          const data = await postAuthed({ command: 'start', minutes: val, label });
+          if (!data) return;
 
           if (data.ok) {
-            if (data.state && data.state.serverTime) {
-              clockOffsetMs = data.state.serverTime * 1000 - Date.now();
-            }
             showToast(`${val} min timer started`, 'success');
-            applyLiveState(data.state);
-            applyNoticeState(data.state ? data.state.notice : null);
+            syncServerUI(data.state);
           } else {
             showToast('Error: ' + (data.error || 'Unknown'), 'error');
           }
@@ -706,21 +917,61 @@
         }
       }
 
+      async function togglePause() {
+        const cmd = liveCommand === 'paused' ? 'resume' : 'pause';
+        try {
+          const data = await postAuthed({ command: cmd });
+          if (!data) return;
+          if (data.ok) {
+            showToast(cmd === 'pause' ? 'Timer paused' : 'Timer resumed', 'success');
+            syncServerUI(data.state);
+          } else {
+            showToast('Error: ' + (data.error || 'Unknown'), 'error');
+          }
+        } catch (e) {
+          showToast('Could not reach server', 'error');
+        }
+      }
+
+      async function adjustMinutes(delta) {
+        try {
+          const data = await postAuthed({ command: 'add-minutes', delta });
+          if (!data) return;
+          if (data.ok) {
+            showToast(`${delta > 0 ? '+' : ''}${delta} min applied`, 'success');
+            syncServerUI(data.state);
+          } else {
+            showToast('Error: ' + (data.error || 'Unknown'), 'error');
+          }
+        } catch (e) {
+          showToast('Could not reach server', 'error');
+        }
+      }
+
+      async function applyLabel() {
+        const label = document.getElementById('labelInput').value.trim();
+        try {
+          const data = await postAuthed({ command: 'set-label', label });
+          if (!data) return;
+          if (data.ok) {
+            showToast(label ? 'Label updated' : 'Label cleared', 'success');
+            syncServerUI(data.state);
+          } else {
+            showToast('Error: ' + (data.error || 'Unknown'), 'error');
+          }
+        } catch (e) {
+          showToast('Could not reach server', 'error');
+        }
+      }
+
       async function sendReset() {
         try {
-          const res  = await fetch(STATE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ command: 'reset', minutes: 0, pin: sessionPin })
-          });
-          const data = await res.json();
-
-          if (res.status === 401) { pinLock(); return; }
+          const data = await postAuthed({ command: 'reset', minutes: 0 });
+          if (!data) return;
 
           if (data.ok) {
             showToast('Screen reset', 'success');
-            hideLiveCard();
-            applyNoticeState(null);
+            syncServerUI(data.state);
           } else {
             showToast('Error: ' + (data.error || 'Unknown'), 'error');
           }
@@ -772,25 +1023,15 @@
         btn.textContent = 'Sending…';
 
         try {
-          const res = await fetch(STATE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              command: 'send-notice',
-              message,
-              type: noticeType,
-              duration: noticeDuration,
-              pin: sessionPin
-            })
+          const data = await postAuthed({
+            command: 'send-notice',
+            message,
+            type: noticeType,
+            duration: noticeDuration
           });
-          const data = await res.json();
-
-          if (res.status === 401) { pinLock(); return; }
+          if (!data) return;
 
           if (data.ok) {
-            if (data.state && data.state.serverTime) {
-              clockOffsetMs = data.state.serverTime * 1000 - Date.now();
-            }
             showToast(noticeType === 'alert' ? 'Alert sent to screen' : 'Notice sent to screen', 'success');
             applyNoticeState(data.state ? data.state.notice : null);
           } else {
@@ -806,14 +1047,8 @@
 
       async function clearNotice() {
         try {
-          const res = await fetch(STATE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ command: 'clear-notice', pin: sessionPin })
-          });
-          const data = await res.json();
-
-          if (res.status === 401) { pinLock(); return; }
+          const data = await postAuthed({ command: 'clear-notice' });
+          if (!data) return;
 
           if (data.ok) {
             showToast('Notice cleared', 'success');
@@ -875,9 +1110,14 @@
       // ════════════════════════════════════════════
       // LIVE TIMER CARD
       // ════════════════════════════════════════════
-      let liveInterval = null;
-      let liveSetAt    = 0;
-      let liveMinutes  = 0;
+      let liveInterval    = null;
+      let liveCommand     = 'idle';
+      let liveSetAt       = 0;
+      let liveEndAt       = 0;
+      let liveTotalSec    = 0;
+      let liveMinutes     = 0;
+      let livePausedRem   = 0;
+      let liveRev         = '';
 
       function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -885,13 +1125,38 @@
         const h = Math.floor(ms / 3600000);
         const m = Math.floor((ms % 3600000) / 60000);
         const s = Math.floor((ms % 60000) / 1000);
-        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+        return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
       }
 
       function hideLiveCard() {
         if (liveInterval) { clearInterval(liveInterval); liveInterval = null; }
-        liveSetAt = 0; liveMinutes = 0;
+        liveCommand = 'idle'; liveSetAt = 0; liveEndAt = 0; liveTotalSec = 0; liveMinutes = 0; livePausedRem = 0; liveRev = '';
         document.getElementById('liveCard').classList.remove('visible');
+      }
+
+      function syncServerUI(data) {
+        if (!data) return;
+        const cmd = data.command || 'idle';
+        const min = data.minutes || 0;
+
+        document.getElementById('serverState').textContent =
+          cmd === 'start' ? `${min} min active`
+          : cmd === 'paused' ? `${min} min paused`
+          : cmd === 'reset' ? 'Reset' : 'Idle';
+
+        const cs = document.getElementById('currentState');
+        if (cmd === 'start') {
+          cs.innerHTML = `Screen is running a <span>${min}-minute</span> timer`;
+        } else if (cmd === 'paused') {
+          cs.innerHTML = `Screen timer is <span>paused</span>`;
+        } else if (cmd === 'reset') {
+          cs.innerHTML = `Screen has been <span>reset</span>`;
+        } else {
+          cs.innerHTML = `Screen is <span>idle</span>`;
+        }
+
+        applyLiveState(data);
+        applyNoticeState(data.notice || null);
       }
 
       function applyLiveState(state) {
@@ -900,11 +1165,40 @@
         const min   = state.minutes || 0;
         const setAt = state.setAt   || 0;
 
-        if (cmd !== 'start' || min <= 0 || setAt <= 0) { hideLiveCard(); return; }
+        if ((cmd !== 'start' && cmd !== 'paused') || min <= 0 || setAt <= 0) {
+          hideLiveCard();
+          return;
+        }
 
-        if (setAt !== liveSetAt || min !== liveMinutes) {
-          liveSetAt   = setAt;
-          liveMinutes = min;
+        const totalSec = state.totalSec || (min * 60);
+        const endAt    = state.endAt || (setAt + totalSec);
+        const rev      = state.rev || `${cmd}:${setAt}:${endAt}:${state.label || ''}`;
+
+        const labelPill  = document.getElementById('liveLabelPill');
+        const cleanLabel = (state.label || '').trim();
+        labelPill.textContent = cleanLabel;
+        labelPill.classList.toggle('show', cleanLabel.length > 0);
+
+        const pausedPill = document.getElementById('livePausedPill');
+        const pauseBtn   = document.getElementById('pauseBtn');
+        const isPaused   = cmd === 'paused';
+        pausedPill.classList.toggle('show', isPaused);
+        pauseBtn.classList.toggle('is-paused', isPaused);
+        pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+
+        liveCommand   = cmd;
+        liveSetAt     = setAt;
+        liveTotalSec  = totalSec;
+        liveMinutes   = min;
+        liveEndAt     = endAt;
+        livePausedRem = Number(state.pausedRemaining || 0);
+
+        if (isPaused) {
+          if (liveInterval) { clearInterval(liveInterval); liveInterval = null; }
+          liveRev = rev;
+          liveTick();
+        } else if (rev !== liveRev || !liveInterval) {
+          liveRev = rev;
           if (liveInterval) clearInterval(liveInterval);
           liveTick();
           liveInterval = setInterval(liveTick, 500);
@@ -914,13 +1208,12 @@
       }
 
       function liveTick() {
-        if (!liveSetAt || !liveMinutes) return;
+        if (!liveTotalSec) return;
 
-        const totalMs  = liveMinutes * 60 * 1000;
-        const endMs    = liveSetAt * 1000 + totalMs;
+        const totalMs  = liveTotalSec * 1000;
         const now      = getNowMs();
-        const timeLeft = endMs - now;
-        const elapsed  = now - liveSetAt * 1000;
+        const timeLeft = liveCommand === 'paused' ? (livePausedRem * 1000) : (liveEndAt * 1000 - now);
+        const elapsed  = totalMs - timeLeft;
 
         const timeEl   = document.getElementById('liveTime');
         const overtime = document.getElementById('liveOvertime');
@@ -934,7 +1227,7 @@
           timeEl.className   = 'live-time expired';
           timeEl.textContent = 'Time expired';
           bar.style.width    = '0%';
-          bar.style.background   = 'var(--danger)';
+          bar.style.background   = '#ef4444';
           card.style.borderColor = '#e6b8b8';
           const past = Math.abs(timeLeft);
           const pm   = Math.floor(past / 60000);
@@ -948,24 +1241,21 @@
         const m = Math.floor((timeLeft % 3600000) / 60000);
         const s = Math.floor((timeLeft % 60000) / 1000);
         timeEl.className   = 'live-time';
-        timeEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+        timeEl.textContent = h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
         overtime.className = 'live-overtime';
 
-        const pct = (timeLeft / totalMs) * 100;
+        const pct = Math.max(0, Math.min(100, (timeLeft / totalMs) * 100));
         bar.style.width = pct + '%';
 
         if (pct <= 10) {
-          bar.style.background   = 'var(--danger)';
+          bar.style.background   = '#ef4444';
           card.style.borderColor = '#e6b8b8';
-        } else if (pct <= 25) {
-          bar.style.background   = 'var(--warn)';
-          card.style.borderColor = '#ebd0a4';
-        } else if (pct <= 50) {
-          bar.style.background   = '#c9932c';
-          card.style.borderColor = '#e6d8bd';
+        } else if (pct <= 30) {
+          bar.style.background   = '#eab308';
+          card.style.borderColor = '#ebd99e';
         } else {
-          bar.style.background   = 'var(--accent)';
-          card.style.borderColor = 'var(--border)';
+          bar.style.background   = '#22c55e';
+          card.style.borderColor = '#b9e4c9';
         }
       }
 
@@ -984,22 +1274,7 @@
           document.getElementById('statusDot').className    = 'status-dot live';
           document.getElementById('statusText').textContent = 'Connected';
 
-          const cmd = data.command || 'idle';
-          const min = data.minutes || 0;
-
-          document.getElementById('serverState').textContent =
-            cmd === 'start' ? `${min} min active`
-            : cmd === 'reset' ? 'Reset' : 'Idle';
-
-          document.getElementById('currentState').innerHTML =
-            cmd === 'start'
-              ? `Screen is running a <span>${min}-minute</span> timer`
-              : cmd === 'reset'
-              ? `Screen has been <span>reset</span>`
-              : `Screen is <span>idle</span>`;
-
-          applyLiveState(data);
-          applyNoticeState(data.notice || null);
+          syncServerUI(data);
 
         } catch (e) {
           document.getElementById('statusDot').className    = 'status-dot error';
@@ -1010,6 +1285,14 @@
 
       document.getElementById('minutesInput').addEventListener('keydown', e => {
         if (e.key === 'Enter') sendStart();
+      });
+
+      document.getElementById('labelInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (liveCommand === 'start' || liveCommand === 'paused') applyLabel();
+          else sendStart();
+        }
       });
 
       document.getElementById('noticeInput').addEventListener('keydown', e => {
